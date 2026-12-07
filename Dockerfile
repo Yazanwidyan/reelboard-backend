@@ -10,7 +10,7 @@ RUN npm ci --omit=dev
 
 COPY . .
 # A checkout on Windows may have given the start script CRLF line endings.
-RUN sed -i 's/$//' scripts/start.sh
+RUN sed -i 's/\r$//' scripts/start.sh
 
 # Everything that changes lives on the mounted volume (/data): the
 # database, its nightly copies, and the curation the admin site edits.
