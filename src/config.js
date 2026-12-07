@@ -41,6 +41,14 @@ export const config = {
   // app's bundle id ("host.exp.Exponent" when testing in Expo Go).
   googleClientIds: list(process.env.GOOGLE_CLIENT_IDS),
   appleClientIds: list(process.env.APPLE_CLIENT_IDS ?? "com.yazanwidyan.reelboard"),
+  // Where people reach you — on the support page, the privacy policy and
+  // the terms (lib/legal.js). Set it before the store listings go live.
+  supportEmail: process.env.SUPPORT_EMAIL ?? null,
+  // Nightly copies of the database (lib/backup.js): where, and how many are
+  // kept. Put the folder on persistent storage — and copy it off the
+  // machine now and then.
+  backupDir: process.env.BACKUP_DIR ?? path.join(root, "data", "backups"),
+  backupsKept: Number(process.env.BACKUPS_KEPT ?? 7),
 };
 
 export default config;

@@ -13,7 +13,8 @@
     "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/server.js",
     "test": "node --disable-warning=ExperimentalWarning --test",
     "build-pool": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-pool.js",
-    "evaluate-taste": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/evaluate-taste.js"
+    "evaluate-taste": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/evaluate-taste.js",
+    "bundle-admin": "node scripts/bundle-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

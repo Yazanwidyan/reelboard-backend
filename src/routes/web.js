@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { all, fromJSON, get } from "../db/index.js";
 import { getCollection } from "../lib/collections.js";
+import { UPDATED, privacySections, supportSections, termsSections } from "../lib/legal.js";
 import { toBoard } from "../lib/library.js";
 import { getMovieById } from "../lib/movies.js";
 import { isSuspended } from "../lib/users.js";
@@ -27,6 +28,9 @@ const escape = (value) =>
 
 const STYLE = `
 :root { color-scheme: dark; }
+.legal h2 { font-size: 18px; margin: 28px 0 8px; }
+.legal p, .legal li { color: #ccd6e0; }
+.legal ul { padding-left: 20px; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #14181c; color: #fff; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
 a { color: inherit; }
@@ -113,6 +117,36 @@ const send = (res, html, cache = "public, max-age=300") => res.type("html").set(
 const PRIVATE = "private, max-age=60";
 
 // ---- A movie
+
+// ---- Privacy policy, terms of use, support (lib/legal.js) -------------------
+// The links the store listings and the app point at.
+
+const legalPage = (title, sections, { updated = true } = {}) =>
+  page({
+    title,
+    description: `${title} for ReelBoard.`,
+    image: null,
+    open: { url: "reelboard://", label: "Open ReelBoard" },
+    body: `<div class="legal"><h1>${escape(title)}</h1>${updated ? `<div class="meta">Last updated ${escape(UPDATED)}</div>` : ""}
+${sections
+  .map(
+    ([heading, parts]) =>
+      `<h2>${escape(heading)}</h2>${parts
+        .map((part) =>
+          typeof part === "string"
+            ? `<p>${escape(part)}</p>`
+            : part.links
+              ? `<p>${part.links.map(([label, href]) => `<a href="${escape(href)}">${escape(label)}</a>`).join(" · ")}</p>`
+              : `<ul>${part.list.map((item) => `<li>${escape(item)}</li>`).join("")}</ul>`,
+        )
+        .join("")}`,
+  )
+  .join("")}</div>`,
+  });
+
+router.get("/privacy", (req, res) => send(res, legalPage("Privacy policy", privacySections())));
+router.get("/terms", (req, res) => send(res, legalPage("Terms of use", termsSections())));
+router.get("/support", (req, res) => send(res, legalPage("Support", supportSections(), { updated: false })));
 
 router.get("/m/:id", (req, res) => {
   const movie = /^\d{1,10}$/.test(req.params.id) ? getMovieById(req.params.id) : null;

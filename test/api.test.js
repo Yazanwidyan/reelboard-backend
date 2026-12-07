@@ -7,6 +7,9 @@ import { titleName, titleStepFor } from "../src/lib/titles.js";
 import { pruneActivity } from "../src/lib/activity.js";
 import { verifiers } from "../src/lib/social.js";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { backupDatabase, hasBackupToday } from "../src/lib/backup.js";
 import zlib from "node:zlib";
 import { FAKE_COLLECTION_ID, FAKE_MOVIE_ID, FAKE_PERSON_ID, startFakeTmdb } from "./fakeTmdb.js";
 
@@ -1404,6 +1407,34 @@ describe("share links and their web pages", () => {
     const response = await fetch(base.replace(/\/api$/, "") + path_);
     return { status: response.status, html: await response.text(), cache: response.headers.get("cache-control") };
   };
+
+  test("the privacy policy, terms and support pages the stores link to", async () => {
+    const privacy = await page("/privacy");
+    assert.equal(privacy.status, 200);
+    assert.match(privacy.html, /Privacy policy/);
+    assert.match(privacy.html, /Delete account/);
+    assert.match(privacy.html, /Last updated/);
+    const terms = await page("/terms");
+    assert.equal(terms.status, 200);
+    assert.match(terms.html, /within 24 hours/, "Apple: a commitment to act on reports");
+    const support = await page("/support");
+    assert.equal(support.status, 200);
+    assert.match(support.html, /href="\/privacy"/);
+  });
+
+  test("the database is copied once a day, keeping the newest few", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reelboard-backups-"));
+    try {
+      for (const day of ["2026-12-01", "2026-12-02", "2026-12-03"]) {
+        backupDatabase({ dir, keep: 2, now: new Date(`${day}T03:00:00Z`) });
+      }
+      assert.deepEqual(fs.readdirSync(dir).sort(), ["reelboard-2026-12-02.db", "reelboard-2026-12-03.db"]);
+      assert.ok(hasBackupToday({ dir, now: new Date("2026-12-03T22:00:00Z") }));
+      assert.ok(fs.statSync(path.join(dir, "reelboard-2026-12-03.db")).size > 0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   test("a movie and a collection: a public link, a page with a card for chats", async () => {
     const owner = await register("Web Sharer", "websharer");

@@ -5,3 +5,5 @@ data/*.db-*
 data/omdb-cache.json
 data/tmdb-cache.json
 data/id-map.json
+data/backups/
+admin-dist/

@@ -1,0 +1,32 @@
+# Fly.io: one machine, always on, with a volume for the database (SQLite
+# lives on one disk, so it's one machine — DEPLOY.md). Change `app` to the
+# name you create; Frankfurt is close to the Gulf and the Levant.
+app = "reelboard-api"
+primary_region = "fra"
+
+[build]
+
+[env]
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+[[mounts]]
+  source = "reelboard_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

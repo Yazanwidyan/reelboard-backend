@@ -2,6 +2,7 @@ import { createApp } from "./app.js";
 import config from "./config.js";
 import { closeDatabase, openDatabase, poolSize } from "./db/index.js";
 import { pruneActivity } from "./lib/activity.js";
+import { backupDatabase, hasBackupToday } from "./lib/backup.js";
 import { updateAllRanks } from "./lib/ranks.js";
 import { pruneMovieNights } from "./routes/movieNights.js";
 
@@ -24,9 +25,14 @@ if (movies === 0) {
 const users = updateAllRanks();
 console.log(`Ranks counted for ${users} account(s)`);
 
-// Housekeeping, now and every few hours: old friends-feed events and
-// finished movie nights.
+// Housekeeping, now and every few hours: old friends-feed events,
+// finished movie nights, and the day's copy of the database (lib/backup).
 const maintain = () => {
+  try {
+    if (!hasBackupToday()) console.log(`Database backed up to ${backupDatabase()}`);
+  } catch (error) {
+    console.error("Backup failed", error);
+  }
   try {
     const removed = pruneActivity();
     if (removed > 0) console.log(`Activity cleanup: removed ${removed} old event(s)`);
