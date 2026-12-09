@@ -8,6 +8,9 @@ primary_region = "fra"
 
 [env]
   NODE_ENV = "production"
+  # Fly's proxy is the one hop in front: trust it for the visitor's address
+  # (the sign-in limits are per address).
+  TRUST_PROXY = "1"
 
 [http_service]
   internal_port = 4000

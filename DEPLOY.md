@@ -26,6 +26,8 @@ machine** — don't scale it out.
      PUBLIC_URL="https://reelboard-api.fly.dev" \
      SUPPORT_EMAIL="support@your-domain" \
      GOOGLE_CLIENT_IDS="…" \
+     RESEND_API_KEY="…" \
+     MAIL_FROM="ReelBoard <no-reply@your-domain>" \
      APPLE_CLIENT_IDS="com.yazanwidyan.reelboard"
    ```
 

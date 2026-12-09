@@ -49,6 +49,27 @@ export const config = {
   // machine now and then.
   backupDir: process.env.BACKUP_DIR ?? path.join(root, "data", "backups"),
   backupsKept: Number(process.env.BACKUPS_KEPT ?? 7),
+  // Behind a proxy (Fly.io: 1), how many hops in front of this server to
+  // trust for the visitor's address — the per-address limits need it. 0
+  // when nothing's in front (then a forwarded address can't be faked).
+  trustProxy: Number(process.env.TRUST_PROXY ?? 0),
+  // Email — password reset codes — through Resend (resend.com): its API key,
+  // and a From address on a domain verified there. Without a key nothing is
+  // sent; in development the email is printed to the log instead.
+  resendApiKey: process.env.RESEND_API_KEY ?? null,
+  mailFrom: process.env.MAIL_FROM ?? "ReelBoard <no-reply@reelboard.app>",
+  // Limits that keep anyone from guessing passwords or reset codes (read on
+  // every request, so tests can raise them).
+  limits: {
+    // Sign-in, sign-up, Google / Apple: per address, per minute.
+    authPerMinute: 20,
+    // Wrong passwords for one email, per 15 minutes — then it waits.
+    failedLoginsPerEmail: 10,
+    // Reset codes asked for, and tries at entering one: per address, per
+    // 15 minutes.
+    resetRequestsPer15Min: 5,
+    resetAttemptsPer15Min: 15,
+  },
 };
 
 export default config;

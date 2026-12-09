@@ -377,3 +377,14 @@ CREATE TABLE IF NOT EXISTS device_events (
   PRIMARY KEY (device_id, name, day)
 );
 CREATE INDEX IF NOT EXISTS device_events_by_name ON device_events (name, created_at);
+
+-- A password reset in progress: the 6-digit code emailed to the account
+-- (hashed), until when it works, and how many wrong tries it's had. One per
+-- account; asking again replaces it.
+CREATE TABLE IF NOT EXISTS password_resets (
+  user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash  TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);

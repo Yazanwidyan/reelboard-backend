@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { createApp } from "../src/app.js";
+import config from "../src/config.js";
 import { all, closeDatabase, get, openDatabase, run, writePool, writeSagas } from "../src/db/index.js";
 import { pushTransport } from "../src/lib/push.js";
 import { titleName, titleStepFor } from "../src/lib/titles.js";
@@ -57,6 +58,14 @@ let base;
 let tmdb;
 
 before(async () => {
+  // These tests sign up and in far faster than a person: no sign-in limits
+  // (test/auth.test.js checks those).
+  Object.assign(config.limits, {
+    authPerMinute: Infinity,
+    failedLoginsPerEmail: Infinity,
+    resetRequestsPer15Min: Infinity,
+    resetAttemptsPer15Min: Infinity,
+  });
   // A fake TMDB (test/fakeTmdb.js): the pool comes from the fixture,
   // anything else from here.
   tmdb = await startFakeTmdb();

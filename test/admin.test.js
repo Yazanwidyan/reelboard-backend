@@ -47,6 +47,16 @@ before(async () => {
   // Imported now, so config reads the variables above.
   db = await import("../src/db/index.js");
   const { createApp } = await import("../src/app.js");
+  const { default: config } = await import("../src/config.js");
+  // These tests sign up and in far faster than a person: no sign-in limits
+  // (test/auth.test.js checks those).
+  Object.assign(config.limits, {
+    authPerMinute: Infinity,
+    failedLoginsPerEmail: Infinity,
+    resetRequestsPer15Min: Infinity,
+    resetAttemptsPer15Min: Infinity,
+  });
+
   db.openDatabase(":memory:");
   db.writePool(POOL);
   db.writeSagas([SAGA]);

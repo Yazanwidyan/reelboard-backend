@@ -164,6 +164,11 @@ const migrate = () => {
     db.exec("ALTER TABLE users ADD COLUMN suspended_at INTEGER");
     db.exec("ALTER TABLE users ADD COLUMN suspended_reason TEXT");
   }
+  // When the password last changed (ms): sessions from before it
+  // stop working (middleware/auth).
+  if (!userColumns.has("password_changed_at")) {
+    db.exec("ALTER TABLE users ADD COLUMN password_changed_at INTEGER");
+  }
   // ReelBoard Pro.
   if (!userColumns.has("pro_since")) {
     db.exec("ALTER TABLE users ADD COLUMN pro_since INTEGER");

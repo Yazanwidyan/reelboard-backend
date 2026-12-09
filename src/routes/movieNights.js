@@ -8,6 +8,7 @@ import { ensureMovies } from "../lib/movies.js";
 import { notify } from "../lib/push.js";
 import { movieId, uniqueIds } from "../lib/schemas.js";
 import { getUserRow, toPublicUser } from "../lib/users.js";
+import { rateLimit } from "../middleware/rateLimit.js";
 import { validate } from "../middleware/validate.js";
 
 // Mounted at /api/movie-nights — movie night across phones.
@@ -134,9 +135,12 @@ router.post(
   },
 );
 
-// Join with the code (any case; joining twice is fine).
+// Join with the code (any case; joining twice is fine). A few tries a
+// minute per account, so codes can't be guessed.
+const joinLimit = rateLimit({ windowMs: 60 * 1000, max: 10 });
 router.post(
   "/join",
+  joinLimit,
   validate(z.object({ code: z.string().trim().toUpperCase().length(CODE_LENGTH) })),
   (req, res) => {
     const night = get("SELECT * FROM movie_nights WHERE code = ?", [req.body.code]);

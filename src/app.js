@@ -38,6 +38,9 @@ export const createApp = () => {
   const app = express();
 
   app.disable("x-powered-by");
+  // Behind Fly.io's proxy, the visitor's own address — for per-address
+  // limits (config.trustProxy).
+  app.set("trust proxy", config.trustProxy);
   app.use(
     helmet({
       contentSecurityPolicy: {

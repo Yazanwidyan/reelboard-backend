@@ -1,8 +1,9 @@
 import { HttpError } from "../lib/errors.js";
 
 // At most `max` requests per `windowMs` per signed-in account (or address,
-// before sign-in) — so one client can't use up the server's TMDB quota.
-// Counts are kept in memory, which is fine for a single server.
+// before sign-in) — so one client can't use up the server's TMDB quota, or
+// guess passwords. `max` can be a function, read on every request. Counts
+// are kept in memory, which is fine for a single server.
 export const rateLimit = ({ windowMs = 60 * 1000, max = 120 } = {}) => {
   const hits = new Map(); // key → { count, resetAt }
   return (req, res, next) => {
@@ -17,7 +18,7 @@ export const rateLimit = ({ windowMs = 60 * 1000, max = 120 } = {}) => {
       }
     }
     entry.count += 1;
-    if (entry.count > max) {
+    if (entry.count > (typeof max === "function" ? max() : max)) {
       res.set("Retry-After", String(Math.ceil((entry.resetAt - now) / 1000)));
       return next(new HttpError(429, "Too many requests — slow down a little"));
     }
