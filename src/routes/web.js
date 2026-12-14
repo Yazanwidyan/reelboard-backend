@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { all, fromJSON, get } from "../db/index.js";
 import { getCollection } from "../lib/collections.js";
-import { UPDATED, privacySections, supportSections, termsSections } from "../lib/legal.js";
+import { UPDATED, deleteAccountSections, privacySections, supportSections, termsSections } from "../lib/legal.js";
 import { toBoard } from "../lib/library.js";
 import { getMovieById } from "../lib/movies.js";
 import { isSuspended } from "../lib/users.js";
@@ -147,6 +147,9 @@ ${sections
 router.get("/privacy", (req, res) => send(res, legalPage("Privacy policy", privacySections())));
 router.get("/terms", (req, res) => send(res, legalPage("Terms of use", termsSections())));
 router.get("/support", (req, res) => send(res, legalPage("Support", supportSections(), { updated: false })));
+router.get("/delete-account", (req, res) =>
+  send(res, legalPage("Delete your ReelBoard account", deleteAccountSections(), { updated: false })),
+);
 
 router.get("/m/:id", (req, res) => {
   const movie = /^\d{1,10}$/.test(req.params.id) ? getMovieById(req.params.id) : null;

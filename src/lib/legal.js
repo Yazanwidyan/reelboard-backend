@@ -142,6 +142,31 @@ export const termsSections = () => [
   ],
 ];
 
+// Google Play wants a page where anyone can ask for their account to be
+// deleted, without the app.
+export const deleteAccountSections = () => [
+  [
+    "In the app",
+    [
+      "Open ReelBoard, go to Settings → Account → Delete account, and confirm. Your account is deleted straight away.",
+    ],
+  ],
+  [
+    "Without the app",
+    [
+      config.supportEmail
+        ? `Email ${config.supportEmail} from the address you signed up with, and ask for your account to be deleted. We'll delete it within 7 days and reply to confirm.`
+        : "Contact us through the support page, from the address you signed up with, and ask for your account to be deleted. We'll delete it within 7 days and confirm.",
+    ],
+  ],
+  [
+    "What's deleted",
+    [
+      "Your account, profile, films, tiers, watchlist, lists, friends, requests, notifications and share links — from the server straight away, and from our backups within 7 days. Simple usage counts that no longer point to you may remain.",
+    ],
+  ],
+];
+
 export const supportSections = () => [
   [
     "Get in touch",
@@ -159,11 +184,14 @@ export const supportSections = () => [
           "Adding friends: Profile → Add friends, then type their @handle — or send them an invite.",
           "Tiers: S is an all-time favourite, F is a film you hated. Tier what you watch and tonight's pick gets sharper.",
           "Reporting or blocking someone: open their profile and tap ⋯.",
-          "Deleting your account: Settings → Account → Delete account. Everything is deleted from our server straight away.",
+          "Deleting your account: Settings → Account → Delete account. Everything is deleted from our server straight away. Without the app: see /delete-account.",
           "Notifications: turn them on or off in Settings, or in your phone's settings.",
         ],
       },
     ],
   ],
-  ["Legal", [{ links: [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]] }]],
+  [
+    "Legal",
+    [{ links: [["Privacy policy", "/privacy"], ["Terms of use", "/terms"], ["Delete your account", "/delete-account"]] }],
+  ],
 ];

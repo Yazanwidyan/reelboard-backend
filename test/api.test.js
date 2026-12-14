@@ -1429,6 +1429,9 @@ describe("share links and their web pages", () => {
     const support = await page("/support");
     assert.equal(support.status, 200);
     assert.match(support.html, /href="\/privacy"/);
+    const deletion = await page("/delete-account");
+    assert.equal(deletion.status, 200);
+    assert.match(deletion.html, /Without the app/, "Google Play: deletion can be asked for outside the app");
   });
 
   test("the database is copied once a day, keeping the newest few", () => {
