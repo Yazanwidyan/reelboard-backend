@@ -3,6 +3,7 @@ import config from "./config.js";
 import { closeDatabase, openDatabase, poolSize } from "./db/index.js";
 import { pruneActivity } from "./lib/activity.js";
 import { backupDatabase, hasBackupToday } from "./lib/backup.js";
+import { refreshOldMovies, refreshPoolIfDue } from "./lib/poolRefresh.js";
 import { updateAllRanks } from "./lib/ranks.js";
 import { pruneMovieNights } from "./routes/movieNights.js";
 
@@ -33,6 +34,12 @@ const maintain = () => {
   } catch (error) {
     console.error("Backup failed", error);
   }
+  try {
+    refreshPoolIfDue();
+  } catch (error) {
+    console.error("Pool refresh failed to start", error);
+  }
+  refreshOldMovies().catch((error) => console.error("Refreshing old films failed", error));
   try {
     const removed = pruneActivity();
     if (removed > 0) console.log(`Activity cleanup: removed ${removed} old event(s)`);

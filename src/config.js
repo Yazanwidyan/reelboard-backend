@@ -49,6 +49,9 @@ export const config = {
   // machine now and then.
   backupDir: process.env.BACKUP_DIR ?? path.join(root, "data", "backups"),
   backupsKept: Number(process.env.BACKUPS_KEPT ?? 7),
+  // How often the pool is rebuilt from TMDB, in days (lib/poolRefresh.js) —
+  // TMDB's terms let their data be kept 6 months at most. 0 turns it off.
+  poolRefreshDays: Number(process.env.POOL_REFRESH_DAYS ?? 90),
   // Behind a proxy (Fly.io: 1), how many hops in front of this server to
   // trust for the visitor's address — the per-address limits need it. 0
   // when nothing's in front (then a forwarded address can't be faked).

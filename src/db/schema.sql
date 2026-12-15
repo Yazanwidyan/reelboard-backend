@@ -292,6 +292,14 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE INDEX IF NOT EXISTS notifications_by_user ON notifications (user_id, created_at);
 
+-- Small facts about the server's own data, by name — e.g. when the pool was
+-- last built ("pool_built_at", ms since 1970), so it can be rebuilt before
+-- TMDB's 6-month limit on keeping their data (lib/poolRefresh.js).
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 -- The sagas: data/curation.json's hand-made collections, turned into movie
 -- ids, rank thresholds and artwork by `npm run build-pool`. One row each,
 -- in the curation's order; `definition` is the collection as the app gets

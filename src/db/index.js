@@ -121,9 +121,18 @@ export const writePool = (movies) =>
     run("UPDATE movies SET in_pool = 0, rank = NULL WHERE in_pool = 1");
     for (const movie of movies) upsertMovie(movie, { inPool: true });
     syncClips(readCuration());
+    setMeta("pool_built_at", Date.now());
   });
 
 export const poolSize = () => get("SELECT COUNT(*) AS n FROM movies WHERE in_pool = 1").n;
+
+// Small named facts (the meta table): a string, or null.
+export const getMeta = (key) => get("SELECT value FROM meta WHERE key = ?", [key])?.value ?? null;
+export const setMeta = (key, value) =>
+  run("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [
+    key,
+    String(value),
+  ]);
 
 // The sagas, as build-pool resolved them (lib/collections.js reads them).
 export const writeSagas = (sagas) =>
@@ -201,6 +210,9 @@ export const openDatabase = (filename = config.databasePath) => {
   }
   db.exec("PRAGMA foreign_keys = ON");
   if (filename !== ":memory:") db.exec("PRAGMA journal_mode = WAL");
+  // The pool's rebuild (a separate process) writes while the server runs:
+  // either waits a moment for the other instead of failing.
+  db.exec("PRAGMA busy_timeout = 10000");
   db.exec(fs.readFileSync(path.join(here, "schema.sql"), "utf8"));
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   migrate();

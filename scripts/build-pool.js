@@ -55,8 +55,24 @@ if (!OFFLINE && !tmdbConfigured()) {
 const curation = JSON.parse(fs.readFileSync(config.curationPath, "utf8"));
 // Kept out of the pool by hand (the admin site's "remove from pool").
 const excluded = new Set((curation.excluded ?? []).map(String));
+// Each answer's time is kept alongside (`cache.__at`); one older than
+// CACHE_MAX_DAYS is asked again — TMDB's terms let their data be kept 6
+// months at most, and the rebuild should bring fresh data.
+const CACHE_MAX_DAYS = 90;
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, "utf8")) : {};
-const saveCache = () => fs.writeFileSync(CACHE, JSON.stringify(cache) + "\n");
+const stamps = (cache.__at ??= {});
+const cutoff = Date.now() - CACHE_MAX_DAYS * 24 * 60 * 60 * 1000;
+// (--offline uses what's cached, however old: there's nothing else.)
+for (const key of OFFLINE ? [] : Object.keys(cache)) {
+  if (key !== "__at" && !((stamps[key] ?? 0) >= cutoff)) {
+    delete cache[key];
+    delete stamps[key];
+  }
+}
+const saveCache = () => {
+  for (const key of Object.keys(cache)) if (key !== "__at" && !(key in stamps)) stamps[key] = Date.now();
+  fs.writeFileSync(CACHE, JSON.stringify(cache) + "\n");
+};
 
 // ---- TMDB, through the cache ---------------------------------------------------------
 

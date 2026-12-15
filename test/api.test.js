@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { createApp } from "../src/app.js";
 import config from "../src/config.js";
-import { all, closeDatabase, get, openDatabase, run, writePool, writeSagas } from "../src/db/index.js";
+import { all, closeDatabase, get, getMeta, openDatabase, run, writePool, writeSagas } from "../src/db/index.js";
 import { pushTransport } from "../src/lib/push.js";
 import { titleName, titleStepFor } from "../src/lib/titles.js";
 import { pruneActivity } from "../src/lib/activity.js";
@@ -11,6 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { backupDatabase, hasBackupToday } from "../src/lib/backup.js";
+import { poolRefreshDue } from "../src/lib/poolRefresh.js";
 import zlib from "node:zlib";
 import { FAKE_COLLECTION_ID, FAKE_MOVIE_ID, FAKE_PERSON_ID, startFakeTmdb } from "./fakeTmdb.js";
 
@@ -1432,6 +1433,16 @@ describe("share links and their web pages", () => {
     const deletion = await page("/delete-account");
     assert.equal(deletion.status, 200);
     assert.match(deletion.html, /Without the app/, "Google Play: deletion can be asked for outside the app");
+  });
+
+  test("the pool knows when it was built, and is rebuilt from TMDB before 6 months pass", () => {
+    const builtAt = Number(getMeta("pool_built_at"));
+    assert.ok(builtAt > 0, "writePool dates the pool");
+    const DAY = 24 * 60 * 60 * 1000;
+    assert.equal(poolRefreshDue(builtAt, builtAt + 89 * DAY, 90), false);
+    assert.equal(poolRefreshDue(builtAt, builtAt + 90 * DAY, 90), true);
+    assert.equal(poolRefreshDue(builtAt, builtAt + 400 * DAY, 0), false, "0 turns it off");
+    assert.ok(90 * DAY < 182 * DAY, "well inside TMDB's 6 months");
   });
 
   test("the database is copied once a day, keeping the newest few", () => {
