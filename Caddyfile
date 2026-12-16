@@ -1,0 +1,7 @@
+# HTTPS for the API on your domain (DOMAIN in .env, e.g. api.reelboard.app):
+# Caddy gets and renews the certificate by itself, and passes everything
+# on to the API container.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy api:4000
+}

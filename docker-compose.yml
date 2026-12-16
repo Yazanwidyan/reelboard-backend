@@ -1,0 +1,48 @@
+# ReelBoard on one server of your own (a VPS — VPS.md): the API, and Caddy
+# in front of it for HTTPS on your domain (a free certificate, renewed by
+# itself). Everything that changes — the database, its nightly copies, the
+# curation — lives in the `reelboard_data` volume and survives redeploys.
+#
+#   docker compose up -d --build     (scripts/deploy.sh does this for you)
+
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      # Caddy is the one hop in front: trust it for the visitor's address
+      # (the sign-in limits are per address).
+      TRUST_PROXY: "1"
+    volumes:
+      - reelboard_data:/data
+    expose:
+      - "4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  reelboard_data:
+  caddy_data:
+  caddy_config:

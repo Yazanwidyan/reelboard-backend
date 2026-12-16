@@ -1,5 +1,8 @@
 # Deploying the ReelBoard backend
 
+> **Own server (VPS, e.g. Hetzner)?** Follow [VPS.md](VPS.md) instead: Docker
+> plus Caddy for HTTPS, on a server you rent. This page is the Fly.io way.
+
 The API, the admin site (`/admin`) and the public pages (share links,
 `/privacy`, `/terms`, `/support`) run as one Node server on **Fly.io**, with a
 volume for the SQLite database. SQLite lives on one disk, so this is **one
